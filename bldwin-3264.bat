@@ -62,8 +62,8 @@ REM ------------------------------------------------------------
 echo Configuring Win32 build...
 cmake -T v143 -A Win32 ^
   -DwxWidgets_ROOT_DIR=%WX_ROOT% ^
-  -DwxWidgets_LIB_DIR=%WX_ROOT%\lib\vc_dll ^
-  -DwxWidgets_INCLUDE_DIRS=%WX_ROOT%\lib\vc_dll\mswud ^
+  -DwxWidgets_LIB_DIR=%WX_ROOT%\lib\vc14x_dll ^
+  -DwxWidgets_INCLUDE_DIRS=%WX_ROOT%\lib\vc14x_dll\mswud ^
   -DOCPN_TARGET=MSVC ^
   ..
 
@@ -147,9 +147,10 @@ REM ------------------------------------------------------------
 echo Configuring x64 build...
 cmake -T v143 -A x64 ^
   -DwxWidgets_ROOT_DIR=%WX_ROOT% ^
-  -DwxWidgets_LIB_DIR=%WX_ROOT%\lib\vc_x64_dll ^
-  -DwxWidgets_INCLUDE_DIRS=%WX_ROOT%\lib\vc_x64_dll\mswud ^
+  -DwxWidgets_LIB_DIR=%WX_ROOT%\lib\vc14x_x64_dll ^
+  -DwxWidgets_INCLUDE_DIRS=%WX_ROOT%\lib\vc14x_x64_dll\mswud ^
   -DOCPN_TARGET=MSVC ^
+  -DOCPN_ARCH=64 ^
   ..
 
 echo Building x64 plugin (RelWithDebInfo)...

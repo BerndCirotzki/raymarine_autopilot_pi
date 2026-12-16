@@ -63,10 +63,10 @@ REM ------------------------------------------------------------
 echo Configuring x64 build...
 cmake -T v143 -A x64 ^
   -DwxWidgets_ROOT_DIR=%WX_ROOT% ^
-  -DwxWidgets_LIB_DIR=%WX_ROOT%\lib\vc_x64_dll ^
-  -DwxWidgets_INCLUDE_DIRS=%WX_ROOT%\lib\vc_x64_dll\mswud ^
+  -DwxWidgets_LIB_DIR=%WX_ROOT%\lib\vc14x_x64_dll ^
+  -DwxWidgets_INCLUDE_DIRS=%WX_ROOT%\lib\vc14x_x64_dll\mswud ^
   -DOCPN_TARGET=MSVC ^
-  -DWEATHER_ROUTING_STANDALONE_API=ON ^
+  -DOCPN_ARCH=64 ^
   .. >>OUTPUT.TXT 2>&1
 
 echo Building x64 plugin (RelWithDebInfo)...
