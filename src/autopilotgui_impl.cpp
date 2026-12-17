@@ -317,6 +317,14 @@ void Dlg::OnCloseApp(wxCloseEvent& event)
 	plugin->OnautopilotDialogClose();
 }
 
+#ifdef __OCPN__ANDROID__
+void Dlg::OnCloseButton(wxCommandEvent& event)
+{
+	plugin->m_bShowautopilot = false;
+	plugin->OnautopilotDialogClose();
+}
+#endif
+
 void Dlg::OnKlickInDisplay(wxMouseEvent& event)
 {
 	if(plugin->Autopilot_Status == UNKNOWN)

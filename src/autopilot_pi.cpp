@@ -900,6 +900,10 @@ void raymarine_autopilot_pi::SetAutopilotparametersChangeable()
 		m_pDialog->SetMinSize(Skalefaktor * m_pDialog->FromDIP(wxSize(xSize, ySize)));
 		m_pDialog->SetMaxSize(Skalefaktor * m_pDialog->FromDIP(wxSize(xSize, ySize)));
 	}
+#ifdef __OCPN__ANDROID__
+    // The fixed sizes above do not include the title row
+    m_pDialog->FitOnScreen();
+#endif
 
 }
 
