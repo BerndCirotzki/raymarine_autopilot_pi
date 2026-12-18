@@ -76,6 +76,9 @@ public:
 		void OnSetParameterValue(wxCommandEvent& event);
 		void OnSelectParameter(wxCommandEvent& event);
 		void OnCloseApp(wxCloseEvent& event);
+#ifdef __OCPN__ANDROID__
+		void OnCloseButton(wxCommandEvent& event);
+#endif
         void OnContextMenu(wxContextMenuEvent& evt);
         void OnContextMenuSelect(wxCommandEvent& evt);
 		raymarine_autopilot_pi *plugin; 

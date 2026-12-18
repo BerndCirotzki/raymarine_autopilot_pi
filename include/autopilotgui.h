@@ -30,6 +30,10 @@
 #include <wx/stattext.h>
 #include <wx/slider.h>
 
+#ifdef __OCPN__ANDROID__
+#include <wx/qt/private/wxQtGesture.h>
+#endif
+
 ///////////////////////////////////////////////////////////////////////////
 
 
@@ -78,6 +82,25 @@ class m_dialog : public wxDialog
 
 #ifndef __WXMSW__
 		wxSize FromDIP(wxSize dummy) { return dummy; };
+#endif
+#ifdef __OCPN__ANDROID__
+		// Android draws no title bar, so the dialog has its own:
+		// drag the title to move it, tap X to close it.
+		wxStaticText* TitleText;
+		wxButton* buttonClose;
+		void FitOnScreen();
+
+	protected:
+		virtual void OnCloseButton(wxCommandEvent& event) { event.Skip(); }
+		void OnTitlePan(wxQT_PanGestureEvent& event);
+		void OnTitleMouse(wxMouseEvent& event);
+		void StartDrag(wxPoint mouse);
+		void DragTo(wxPoint mouse);
+		void MoveOnScreen(wxPoint pos);
+		bool m_dragging;
+		wxPoint m_dragPos, m_dragMouse;
+
+	public:
 #endif
 		m_dialog( wxWindow* parent, double Skalefaktor = 1, wxWindowID id = wxID_ANY, const wxString& title = _("Autopilot Control"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 220,216 ), long style = wxCAPTION, const wxString& name = wxT("Raymarine Autopilot") );
 

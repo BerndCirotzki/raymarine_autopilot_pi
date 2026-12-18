@@ -12,12 +12,31 @@
 
 m_dialog::m_dialog(wxWindow* parent, double Skalefaktor, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style, const wxString& name) : wxDialog(parent, id, title, pos, size, style, name)
 {
+#ifdef __OCPN__ANDROID__
+	this->SetSizeHints(wxDefaultSize, wxDefaultSize);
+	m_dragging = false;
+#else
 	this->SetSizeHints(Skalefaktor * FromDIP(wxSize(160, 194)), Skalefaktor * FromDIP(wxSize(160, 220)));
+#endif
 	this->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW));
 	this->SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_MENU));
 
 	wxBoxSizer* bSizer10;
 	bSizer10 = new wxBoxSizer(wxVERTICAL);
+
+#ifdef __OCPN__ANDROID__
+	wxBoxSizer* titleSizer = new wxBoxSizer(wxHORIZONTAL);
+	TitleText = new wxStaticText(this, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, 0);
+	TitleText->SetFont(wxFont(Skalefaktor * 8, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Arial")));
+	TitleText->SetMinSize(wxSize(-1, Skalefaktor * 34));
+	titleSizer->Add(TitleText, 1, wxEXPAND | wxLEFT, 5);
+	buttonClose = new wxButton(this, wxID_ANY, wxT("X"), wxDefaultPosition, Skalefaktor * wxSize(34, 34), 0);
+	buttonClose->SetFont(wxFont(Skalefaktor * 8, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false, wxT("Arial")));
+	buttonClose->SetMinSize(Skalefaktor * wxSize(34, 34));
+	titleSizer->Add(buttonClose, 0, wxALIGN_CENTER_VERTICAL, 0);
+	bSizer10->Add(titleSizer, 0, wxEXPAND, 0);
+#endif
+
 	StaticLine1 = new wxStaticLine(this, wxID_ANY, wxDefaultPosition, Skalefaktor * FromDIP(wxSize(-1, 2)), wxLI_HORIZONTAL);
 	StaticLine1->SetMinSize(FromDIP(wxSize(-1, Skalefaktor * 2)));
 	StaticLine1->SetMaxSize(FromDIP(wxSize(-1, Skalefaktor * 2)));
@@ -167,7 +186,77 @@ m_dialog::m_dialog(wxWindow* parent, double Skalefaktor, wxWindowID id, const wx
 	buttonStandby->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(m_dialog::OnStandby), NULL, this);
 	buttonAutoWind->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(m_dialog::OnAutoWind), NULL, this);
 	buttonTrack->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(m_dialog::OnTrack), NULL, this);
+
+#ifdef __OCPN__ANDROID__
+	buttonClose->Connect(wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler(m_dialog::OnCloseButton), NULL, this);
+	// Only the title moves the dialog. A drag that starts on a button must
+	// not end up as a course change.
+	TitleText->GetHandle()->setAttribute(Qt::WA_AcceptTouchEvents);
+	TitleText->GetHandle()->grabGesture(Qt::PanGesture);
+	TitleText->Connect(wxEVT_QT_PANGESTURE, (wxObjectEventFunction)(wxEventFunction)&m_dialog::OnTitlePan, NULL, this);
+	TitleText->Connect(wxEVT_LEFT_DOWN, wxMouseEventHandler(m_dialog::OnTitleMouse), NULL, this);
+	TitleText->Connect(wxEVT_LEFT_UP, wxMouseEventHandler(m_dialog::OnTitleMouse), NULL, this);
+	TitleText->Connect(wxEVT_MOTION, wxMouseEventHandler(m_dialog::OnTitleMouse), NULL, this);
+#endif
 }
+
+#ifdef __OCPN__ANDROID__
+void m_dialog::MoveOnScreen(wxPoint pos)
+{
+	const wxSize screen = ::wxGetDisplaySize();
+	const wxSize size = GetSize();
+	pos.x = wxMax(0, wxMin(pos.x, screen.x - size.x));
+	pos.y = wxMax(0, wxMin(pos.y, screen.y - size.y));
+	Move(pos);
+}
+
+void m_dialog::FitOnScreen()
+{
+	SetSizeHints(wxDefaultSize, wxDefaultSize);
+	Layout();
+	Fit();
+	MoveOnScreen(GetPosition());
+}
+
+void m_dialog::StartDrag(wxPoint mouse)
+{
+	m_dragging = true;
+	m_dragPos = GetPosition();
+	m_dragMouse = mouse;
+}
+
+void m_dialog::DragTo(wxPoint mouse)
+{
+	if (m_dragging)
+		MoveOnScreen(m_dragPos + mouse - m_dragMouse);
+}
+
+void m_dialog::OnTitlePan(wxQT_PanGestureEvent& event)
+{
+	switch (event.GetState()) {
+	case GestureStarted:
+		StartDrag(event.GetCursorPos());
+		break;
+	case GestureUpdated:
+		DragTo(event.GetCursorPos());
+		break;
+	default:
+		m_dragging = false;
+		break;
+	}
+}
+
+// In case the touch arrives as a mouse event instead of a gesture
+void m_dialog::OnTitleMouse(wxMouseEvent& event)
+{
+	if (event.LeftDown())
+		StartDrag(::wxGetMousePosition());
+	else if (event.LeftUp())
+		m_dragging = false;
+	else if (event.LeftIsDown())
+		DragTo(::wxGetMousePosition());
+}
+#endif
 
 m_dialog::~m_dialog()
 {
